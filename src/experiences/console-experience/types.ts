@@ -22,6 +22,9 @@ export interface ConsoleToolbarOptions {
 export interface ConsoleContentOptions extends BaseContentOptions {
     locale?: string;
     toolbarOptions?: ConsoleToolbarOptions;
+    accessibilityOptions?: {
+        enableReflow?: boolean;
+    };
 }
 
 export interface TransformedConsoleContentOptions extends BaseContentOptions {
@@ -30,4 +33,5 @@ export interface TransformedConsoleContentOptions extends BaseContentOptions {
     showDataQnAIcon?: boolean;
     showBuildVisualIcon?: boolean;
     showBuildStoryIcon?: boolean;
+    enableReflow?: boolean;
 }

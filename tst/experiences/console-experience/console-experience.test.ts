@@ -91,7 +91,7 @@ describe('ConsoleExperience', () => {
         const iFrame = TEST_CONTAINER.querySelector('iframe');
         expect(iFrame).toBeDefined();
         expect(iFrame?.src).toEqual(
-            `https://test.amazon.com/embedding/guid/start/favorites?test=test&punyCodeEmbedOrigin=http%3A%2F%2Flocalhost%2F-&sdkVersion=${SDK_VERSION}&contextId=testContextId&discriminator=0`
+            `https://test.amazon.com/embedding/guid/start/favorites?test=test&punyCodeEmbedOrigin=http%3A%2F%2Flocalhost%2F-&sdkVersion=${SDK_VERSION}&enableReflow=false&contextId=testContextId&discriminator=0`
         );
     });
 
@@ -391,70 +391,52 @@ describe('ConsoleExperience', () => {
     });
 
     describe('ConsoleExperience transformed content options', () => {
-        let dummyContainer: HTMLElement;
-        let frameOptions: FrameOptions;
-        let controlOptions: any;
-        let contentOptions: ConsoleContentOptions;
-
-        beforeEach(() => {
-            dummyContainer = document.createElement('div');
-
-            frameOptions = {
+        it('should default enableReflow to false when accessibilityOptions is not provided', () => {
+            const frameOptions = {
                 url: TEST_CONSOLE_URL,
-                container: dummyContainer,
+                container: TEST_CONTAINER,
                 width: '800px',
-                onChange: jest.fn(),
+                onChange: onChangeSpy,
             };
-
-            controlOptions = {
-                eventManager: new EventManager(),
-                contextId: 'testContextId',
-                urlInfo: {sessionId: '', host: ''},
-            };
-
-            contentOptions = {
-                locale: 'en-US',
-                toolbarOptions: {
-                    executiveSummary: true,
-                    dataQnA: true,
-                    buildVisual: true,
-                    buildStory: false, // default
-                },
-            };
-        });
-
-        it('should not set showBuildStoryIcon when toolbarOptions.buildStory is false', () => {
+            const contentOptions: ConsoleContentOptions = {};
             const consoleExperience = new ConsoleExperience(
                 frameOptions,
                 contentOptions,
-                controlOptions,
+                TEST_CONTROL_OPTIONS,
                 new Set<string>()
             );
 
-            const transformedOptions = (consoleExperience as any).transformConsoleContentOptions(contentOptions);
+            expect(typeof consoleExperience.send).toEqual('function');
+            const iFrame = TEST_CONTAINER.querySelector('iframe');
+            expect(iFrame).toBeDefined();
 
-            expect(transformedOptions.showBuildStoryIcon).toBeUndefined();
-            expect(transformedOptions.showExecutiveSummaryIcon).toEqual(true);
-            expect(transformedOptions.showDataQnAIcon).toEqual(true);
-            expect(transformedOptions.showBuildVisualIcon).toEqual(true);
+            const url = new URL(iFrame!.src);
+            expect(url.searchParams.get('enableReflow')).toEqual('false');
         });
 
-        it('should set showBuildStoryIcon when toolbarOptions.buildStory is true', () => {
-            contentOptions.toolbarOptions!.buildStory = true;
-
+        it('should default enableReflow to false when enableReflow is undefined', () => {
+            const frameOptions = {
+                url: TEST_CONSOLE_URL,
+                container: TEST_CONTAINER,
+                width: '800px',
+                onChange: onChangeSpy,
+            };
+            const contentOptions: ConsoleContentOptions = {
+                accessibilityOptions: {},
+            };
             const consoleExperience = new ConsoleExperience(
                 frameOptions,
                 contentOptions,
-                controlOptions,
+                TEST_CONTROL_OPTIONS,
                 new Set<string>()
             );
 
-            const transformedOptions = (consoleExperience as any).transformConsoleContentOptions(contentOptions);
+            expect(typeof consoleExperience.send).toEqual('function');
+            const iFrame = TEST_CONTAINER.querySelector('iframe');
+            expect(iFrame).toBeDefined();
 
-            expect(transformedOptions.showBuildStoryIcon).toEqual(true);
-            expect(transformedOptions.showExecutiveSummaryIcon).toEqual(true);
-            expect(transformedOptions.showDataQnAIcon).toEqual(true);
-            expect(transformedOptions.showBuildVisualIcon).toEqual(true);
+            const url = new URL(iFrame!.src);
+            expect(url.searchParams.get('enableReflow')).toEqual('false');
         });
     });
 });

@@ -28,6 +28,7 @@ export interface DashboardContentOptions extends BaseContentOptions {
     toolbarOptions?: ToolbarOptions;
     sheetOptions?: SheetOptions;
     themeOptions?: ThemeOptions;
+    accessibilityOptions?: AccessibilityOptions;
     viewId?: string;
 }
 
@@ -51,6 +52,7 @@ export interface TransformedDashboardContentOptions extends BaseContentOptions {
     themeArn?: string;
     themeOverride?: ThemeConfiguration;
     fitSheetToWidth?: boolean;
+    enableReflow?: boolean;
 }
 
 export interface ToolbarOption {
@@ -82,6 +84,10 @@ export interface SheetOptions {
     singleSheet?: boolean;
     emitSizeChangedEventOnSheetChange?: boolean;
     fitSheetToWidth?: boolean;
+}
+
+export interface AccessibilityOptions {
+    enableReflow?: boolean;
 }
 
 export type NavigateToDashboardOptions = {

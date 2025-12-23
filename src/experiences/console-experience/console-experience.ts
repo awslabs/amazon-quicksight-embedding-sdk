@@ -139,6 +139,7 @@ export class ConsoleExperience extends BaseExperience<
         const {
             locale,
             toolbarOptions,
+            accessibilityOptions,
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
             onMessage,
             ...unrecognizedContentOptions
@@ -166,6 +167,8 @@ export class ConsoleExperience extends BaseExperience<
         if (toolbarOptions?.buildStory === true) {
             transformedContentOptions.showBuildStoryIcon = true;
         }
+
+        transformedContentOptions.enableReflow = accessibilityOptions?.enableReflow ?? false;
 
         return transformedContentOptions;
     };

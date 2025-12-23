@@ -347,6 +347,7 @@ export class DashboardExperience extends BaseExperience<
             sheetOptions,
             toolbarOptions,
             themeOptions,
+            accessibilityOptions,
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
             onMessage,
             ...unrecognizedContentOptions
@@ -427,6 +428,8 @@ export class DashboardExperience extends BaseExperience<
         if (themeOptions?.themeArn) {
             transformedContentOptions.themeArn = themeOptions.themeArn;
         }
+
+        transformedContentOptions.enableReflow = accessibilityOptions?.enableReflow ?? false;
 
         return transformedContentOptions;
     };
