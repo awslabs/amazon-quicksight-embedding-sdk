@@ -385,10 +385,34 @@ export abstract class BaseExperienceFrame<
             }
         });
 
-        mutationObserver.observe(document.body, {
-            childList: true,
-            subtree: true,
-        });
+        try {
+            mutationObserver.observe(document.body, {
+                childList: true,
+                subtree: true,
+            });
+        } catch {
+            // Salesforce Lightning Web Security (Summer '26 / API v262) forbids observing
+            // shared DOM elements (document.body / <html> / document). Fall back to the
+            // closest-to-<body> element ancestor we are allowed to observe, so the
+            // container's removal is still detected (subtree); degrade to explicit
+            // disposal only when no observable non-shared ancestor exists.
+            let node = this.container;
+            while (node !== document.body && node.parentElement && node.parentElement !== document.body) {
+                node = node.parentElement;
+            }
+            // Only observe when we found a real ancestor; observing the container itself
+            // cannot detect its own removal, so degrade to explicit disposal instead.
+            if (node !== this.container) {
+                try {
+                    mutationObserver.observe(node, {
+                        childList: true,
+                        subtree: true,
+                    });
+                } catch {
+                    // ancestor unobservable (e.g. shared element) — degrade to explicit disposal.
+                }
+            }
+        }
     };
 
     protected abstract buildExperienceUrl: (baseUrl: string) => string;
