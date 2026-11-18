@@ -910,18 +910,15 @@ You can set this property to `true` to overlay it with your content.
 #### 🔹 accessibilityOptions
 
 #### &nbsp;&nbsp;&nbsp;&nbsp; 🔹 enableReflow: *boolean* *(optional, default=false)*
-The `enableReflow` property enables responsive reflow behavior for dashboards, optimizing the layout for different screen sizes and improving accessibility on mobile devices.
+The `enableReflow` property turns on reflow for dashboards, which changes how the layout adapts to a narrow frame. Where reflow isn't available yet, the option has no effect and the dashboard uses its standard layout.
 
-When enabled (`true`, default):
-- Dashboard visuals automatically reflow into a single-column layout on narrow screens (typically < 768px width)
-- Visual sizes adjust dynamically to fit the available viewport
-- Content remains accessible and readable on mobile devices
-- Scrolling behavior is optimized for touch interfaces
+When enabled (`true`):
+- The sheet is not scaled down to fit the frame, and it does not switch to the small-screen layout
+- Visuals that don't fit side by side within the frame's width are moved below each other, so the sheet scrolls vertically
+- Visuals in a group, or placed inside another visual's area, move together and keep their positions relative to each other
 
 When disabled or not specified (`false`, default):
-- Dashboard maintains its original layout regardless of screen size
-- Visuals preserve their designed dimensions and positioning
-- No automatic layout adjustments occur
+- The dashboard uses its standard layout
 
 **Example:**
 ```javascript
@@ -934,7 +931,6 @@ const contentOptions = {
 ```
 
 **Best Practices:**
-- Enable reflow for dashboards that will be viewed on mobile devices
 - Test your dashboard at various screen sizes when reflow is enabled
 - Consider the visual design and layout when enabling this feature
 - Reflow works best with dashboards designed with responsive layouts in mind

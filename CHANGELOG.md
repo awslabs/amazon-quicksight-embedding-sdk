@@ -1,3 +1,6 @@
+**Unreleased**
+* Add `accessibilityOptions.enableReflow` content option for dashboard embedding.
+
 **2.12.1**
 * Add localization support for Quick Chat embedded with `locale`
 * Add options to toggle on reasoning mode selector on Quick Chat with `showReasoningModeSelection`
