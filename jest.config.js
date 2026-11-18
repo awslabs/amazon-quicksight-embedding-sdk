@@ -15,7 +15,21 @@ module.exports = {
                 babelConfig: true,
             },
         ],
+        // uuid v12+ ships ESM only; transpile it to CommonJS for the Jest runtime.
+        '^.+\\.jsx?$': [
+            'ts-jest',
+            {
+                isolatedModules: true,
+                tsconfig: {
+                    allowJs: true,
+                    module: 'commonjs',
+                },
+            },
+        ],
     },
+    // By default Jest ignores node_modules for transforms; allow uuid through so
+    // its ESM source is compiled by the transform above.
+    transformIgnorePatterns: ['/node_modules/(?!(uuid)/)'],
     setupFilesAfterEnv: ['./jest-setup.ts'],
     globals: {
         __SDK_VERSION__: 'testSdkVersion',

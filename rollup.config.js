@@ -8,6 +8,7 @@ import terser from '@rollup/plugin-terser';
 import del from 'rollup-plugin-delete';
 import eslint from '@rollup/plugin-eslint';
 import serve from 'rollup-plugin-serve';
+import * as acorn from 'acorn';
 import * as fs from 'fs';
 
 const banner = `/*! 
@@ -45,9 +46,33 @@ const commonPlugins = [
                 },
             ],
         ],
-        extensions: ['.ts'],
+        // uuid v11+ ships ES2020 syntax (`??`, `?.`) in its browser build. Transpile it
+        // together with the SDK sources so the bundled output keeps its current syntax level.
+        // Match uuid by a path regex rather than a cwd-relative glob: node-resolve passes the
+        // real path, so a glob misses symlinked, nested or pnpm node_modules layouts.
+        extensions: ['.ts', '.js'],
+        include: ['src/**', /node_modules[\\/]uuid[\\/]/],
     }),
 ];
+
+// Fail the build if a bundle contains syntax newer than ES2019 (e.g. `??` or `?.` from a dependency
+// that was not transpiled). Parsing, rather than searching the text, ignores strings, regexes and comments.
+const assertNoEs2020Syntax = () => ({
+    name: 'assert-no-es2020-syntax',
+    generateBundle(outputOptions, bundle) {
+        const sourceType = outputOptions.format === 'es' ? 'module' : 'script';
+        for (const [fileName, output] of Object.entries(bundle)) {
+            if (output.type !== 'chunk') {
+                continue;
+            }
+            try {
+                acorn.parse(output.code, {ecmaVersion: 2019, sourceType});
+            } catch (e) {
+                this.error(`${fileName} contains syntax newer than ES2019: ${e.message}`);
+            }
+        }
+    },
+});
 
 // Rollup pipes plugin output sequentially so order matter
 const productionPlugins = [
@@ -59,7 +84,8 @@ const productionPlugins = [
         summaryOnly: true,
     }),
     terser(),
-    sourcemaps()
+    sourcemaps(),
+    assertNoEs2020Syntax(),
 ];
 
 export default [
