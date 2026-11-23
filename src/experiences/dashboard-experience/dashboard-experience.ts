@@ -294,7 +294,7 @@ export class DashboardExperience extends BaseExperience<
     protected extractExperienceFromUrl = (url: string): IDashboardExperience => {
         // API-based:  https://<host>/embed/<id>/dashboards/<dashboardId>(/views/<viewId>)?
         const apiMatches = /^https:\/\/[^/]+\/embed\/[^/]+\/dashboards\/([\w-]+)(\/views\/[\w-]+)?(\?|$)/i.exec(url);
-        // 1-click:    https://<host>/sn(/account/<id>)?/embed/share(/accounts/<id>)?/dashboards/<dashboardId>(/views/<viewId>)?
+        // 1-click:    https://<host>/sn(/account/<id>)?/embed/share/accounts/<id>/dashboards/<dashboardId>(/views/<viewId>)?
         const oneClickMatches =
             /^https:\/\/[^/]+\/sn(?:\/account\/[^/]+)?\/embed\/share\/accounts\/[^/]+\/dashboards\/([\w-]+)(\/views\/[\w-]+)?(\?|$)/i.exec(
                 url
