@@ -1,5 +1,6 @@
-**Unreleased**
+**2.13.0**
 * Add `accessibilityOptions.enableReflow` content option for dashboard embedding.
+* Update the `uuid` dependency to patch CVE-2026-41907.
 
 **2.12.1**
 * Add localization support for Quick Chat embedded with `locale`
