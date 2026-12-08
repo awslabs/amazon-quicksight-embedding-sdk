@@ -391,7 +391,7 @@ export abstract class BaseExperienceFrame<
                 subtree: true,
             });
         } catch {
-            // Salesforce Lightning Web Security (Summer '26 / API v262) forbids observing
+            // Some host pages forbid MutationObserver on
             // shared DOM elements (document.body / <html> / document). Fall back to the
             // closest-to-<body> element ancestor we are allowed to observe, so the
             // container's removal is still detected (subtree); degrade to explicit

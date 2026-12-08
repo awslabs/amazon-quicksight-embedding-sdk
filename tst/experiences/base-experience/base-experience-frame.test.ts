@@ -183,8 +183,8 @@ describe('BaseExperience', () => {
     });
 });
 
-describe('BaseExperienceFrame MutationObserver (LWS)', () => {
-    const LWS_ERROR = 'Lightning Web Security: Cannot observe mutations on shared element';
+describe('BaseExperienceFrame MutationObserver fallback', () => {
+    const OBSERVE_ERROR = 'Cannot observe mutations on shared element';
 
     const buildFrame = (container: HTMLElement) =>
         new TestExperienceFrame(
@@ -216,10 +216,10 @@ describe('BaseExperienceFrame MutationObserver (LWS)', () => {
         expect(observeSpy).toHaveBeenCalledWith(document.body, {childList: true, subtree: true});
     });
 
-    it('falls back to the closest non-body ancestor when LWS blocks document.body', () => {
+    it('falls back to the closest non-body ancestor when observing document.body is blocked', () => {
         const observeSpy = jest.spyOn(MutationObserver.prototype, 'observe').mockImplementation((target: Node) => {
             if (target === document.body) {
-                throw new Error(LWS_ERROR);
+                throw new Error(OBSERVE_ERROR);
             }
         });
 
@@ -232,10 +232,10 @@ describe('BaseExperienceFrame MutationObserver (LWS)', () => {
         expect(observeSpy).toHaveBeenCalledWith(outer, {childList: true, subtree: true});
     });
 
-    it('degrades gracefully and never climbs to <html> when container is body (LWS)', () => {
+    it('degrades gracefully and never climbs to <html> when container is body', () => {
         const observeSpy = jest.spyOn(MutationObserver.prototype, 'observe').mockImplementation((target: Node) => {
             if (target === document.body || target === document.documentElement) {
-                throw new Error(LWS_ERROR);
+                throw new Error(OBSERVE_ERROR);
             }
         });
 
@@ -243,10 +243,10 @@ describe('BaseExperienceFrame MutationObserver (LWS)', () => {
         expect(observeSpy).not.toHaveBeenCalledWith(document.documentElement, expect.anything());
     });
 
-    it('does not observe the container itself when it is a direct child of body and LWS blocks body', () => {
+    it('does not observe the container itself when it is a direct child of body and observing body is blocked', () => {
         const observeSpy = jest.spyOn(MutationObserver.prototype, 'observe').mockImplementation((target: Node) => {
             if (target === document.body) {
-                throw new Error(LWS_ERROR);
+                throw new Error(OBSERVE_ERROR);
             }
         });
 
