@@ -179,7 +179,11 @@ export interface FieldColumn {
 }
 
 export interface DatapointColumn {
+    Measure?: MetricColumn;
+    Dimension?: FieldColumn;
+    /** @deprecated Use Measure for callback datapoints. */
     Metric?: MetricColumn;
+    /** @deprecated Use Dimension for callback datapoints. */
     Field?: FieldColumn;
 }
 
