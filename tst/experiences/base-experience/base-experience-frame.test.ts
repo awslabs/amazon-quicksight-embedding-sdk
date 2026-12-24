@@ -204,8 +204,34 @@ describe('BaseExperienceFrame MutationObserver fallback', () => {
         );
 
     afterEach(() => {
+        jest.useRealTimers();
         jest.restoreAllMocks();
         document.body.innerHTML = '';
+    });
+
+    it.each(['iframe', 'container'])('cancels the load timeout when the %s is removed', async target => {
+        jest.useFakeTimers();
+        const container = document.body.appendChild(document.createElement('div'));
+        const frame = buildFrame(container);
+        frame.createExperienceIframe();
+        const iframe = container.querySelector('iframe');
+        expect(iframe).toBeTruthy();
+        (target === 'iframe' ? iframe : container)?.remove();
+        await Promise.resolve();
+
+        expect(frame.iframe).toBeNull();
+        expect(() => jest.runOnlyPendingTimers()).not.toThrow();
+    });
+
+    it('still times out if a different node is removed', async () => {
+        jest.useFakeTimers();
+        const container = document.body.appendChild(document.createElement('div'));
+        const frame = buildFrame(container);
+        frame.createExperienceIframe();
+        container.appendChild(document.createElement('span')).remove();
+        await Promise.resolve();
+
+        expect(() => jest.runOnlyPendingTimers()).toThrow('Creating the frame timed out');
     });
 
     it('observes document.body in a non-restricted environment', () => {

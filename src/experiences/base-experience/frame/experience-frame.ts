@@ -368,6 +368,7 @@ export abstract class BaseExperienceFrame<
             );
 
             if (isRemoved) {
+                clearTimeout(this.timeoutInstance);
                 this.controlOptions.eventManager.cleanUpCallbacksForExperience(this.experienceId);
                 mutationObserver.disconnect();
                 this.iframe = null;
