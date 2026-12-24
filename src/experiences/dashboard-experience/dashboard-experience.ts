@@ -10,6 +10,7 @@ import {
     InternalDashboardExperience,
     NavigateToDashboardOptions,
     Sheet,
+    ToolbarOption,
     TransformedDashboardContentOptions,
     Visual,
     VisualAction,
@@ -22,6 +23,13 @@ import {BaseExperience} from '@experience/base-experience/base-experience';
 import {ChangeEvent, EmbeddingMessageEvent, ResponseMessage} from '@common/events/events';
 import {ChangeEventLevel, ChangeEventName, EmbeddingEvents, MessageEventName} from '@common/events/types';
 import type {FilterGroup, ThemeConfiguration} from '@aws-sdk/client-quicksight';
+
+const isToolbarOptionEnabled = (option?: boolean | ToolbarOption): boolean => {
+    if (typeof option === 'object' && option !== null) {
+        return option.show ?? true;
+    }
+    return option === true;
+};
 
 export class DashboardExperience extends BaseExperience<
     DashboardContentOptions,
@@ -381,35 +389,35 @@ export class DashboardExperience extends BaseExperience<
             transformedContentOptions.printEnabled = true;
         }
 
-        if (toolbarOptions?.undoRedo !== true) {
+        if (!isToolbarOptionEnabled(toolbarOptions?.undoRedo)) {
             transformedContentOptions.undoRedoDisabled = true;
         }
 
-        if (toolbarOptions?.reset !== true) {
+        if (!isToolbarOptionEnabled(toolbarOptions?.reset)) {
             transformedContentOptions.resetDisabled = true;
         }
 
-        if (toolbarOptions?.bookmarks === true) {
+        if (isToolbarOptionEnabled(toolbarOptions?.bookmarks)) {
             transformedContentOptions.showBookmarksIcon = true;
         }
 
-        if (toolbarOptions?.thresholdAlerts === true) {
+        if (isToolbarOptionEnabled(toolbarOptions?.thresholdAlerts)) {
             transformedContentOptions.showThresholdAlertsIcon = true;
         }
 
-        if (toolbarOptions?.dashboardCustomizationSummary === true) {
+        if (isToolbarOptionEnabled(toolbarOptions?.dashboardCustomizationSummary)) {
             transformedContentOptions.showDashboardCustomizationSummaryIcon = true;
         }
 
-        if (toolbarOptions?.scheduling === true) {
+        if (isToolbarOptionEnabled(toolbarOptions?.scheduling)) {
             transformedContentOptions.showSchedulingIcon = true;
         }
 
-        if (toolbarOptions?.executiveSummary === true) {
+        if (isToolbarOptionEnabled(toolbarOptions?.executiveSummary)) {
             transformedContentOptions.showExecutiveSummaryIcon = true;
         }
 
-        if (toolbarOptions?.recentSnapshots === true) {
+        if (isToolbarOptionEnabled(toolbarOptions?.recentSnapshots)) {
             transformedContentOptions.showRecentSnapshotsIcon = true;
         }
 

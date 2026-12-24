@@ -40,6 +40,45 @@ describe('DashboardExperience', () => {
         onChangeSpy.mockRestore();
     });
 
+    it.each([
+        {option: true, enabled: true},
+        {option: {show: true as const}, enabled: true},
+        {option: {}, enabled: true},
+        {option: false, enabled: false},
+        {option: undefined, enabled: false},
+    ])('sets dashboard toolbar flags for $option', ({option, enabled}) => {
+        const toolbarOptions = {
+            undoRedo: option,
+            reset: option,
+            bookmarks: option,
+            thresholdAlerts: option,
+            dashboardCustomizationSummary: option,
+            scheduling: option,
+            executiveSummary: option,
+            recentSnapshots: option,
+        };
+        new DashboardExperience(
+            {url: TEST_API_DASHBOARD_URL, container: TEST_CONTAINER},
+            {toolbarOptions},
+            TEST_CONTROL_OPTIONS,
+            new Set<string>()
+        );
+        const query = new URL(TEST_CONTAINER.querySelector('iframe')!.src).searchParams;
+        for (const flag of ['undoRedoDisabled', 'resetDisabled']) {
+            expect(query.get(flag)).toBe(enabled ? null : 'true');
+        }
+        for (const flag of [
+            'showBookmarksIcon',
+            'showThresholdAlertsIcon',
+            'showDashboardCustomizationSummaryIcon',
+            'showSchedulingIcon',
+            'showExecutiveSummaryIcon',
+            'showRecentSnapshotsIcon',
+        ]) {
+            expect(query.get(flag)).toBe(enabled ? 'true' : null);
+        }
+    });
+
     it('should create API-based dashboard experience and format experience url', () => {
         const frameOptions = {
             url: `${TEST_API_DASHBOARD_URL}?test=test`,
